@@ -2,6 +2,8 @@
 
 Same pixel machine as `xcb-pixel` (`fb_put`, 320×200, 8-pixel fine/coarse scroll), plus a **raster IRQ / copper** path.
 
+This is not a VIC-II or Amiga emulator. Per-scanline bars and extra hscroll are a small subset of those tricks so demos share one API.
+
 You still own every pixel. Mode 2 lets you change the display **per scanline**, like a VIC raster interrupt or an Amiga copper WAIT: extra horizontal fetch, a solid bar, or back to the playfield. Sprites can sit in **view space** on top of that.
 
 Include `fb.h`. Linux and Windows.
