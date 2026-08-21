@@ -7,3 +7,8 @@ xcb-raster-combo
 xcb-raster-sine
 *.exe
 *.obj
+*.lib
+*.exp
+*.pdb
+*.ilk
+nul

@@ -6,9 +6,10 @@
 
 TOOLSET ?= mingw
 
-DEMOS = xcb-raster.exe xcb-raster-bobs.exe xcb-raster-both.exe \
-	xcb-raster-bars.exe xcb-raster-split.exe xcb-raster-combo.exe \
-	xcb-raster-sine.exe
+TAG ?=
+NAMES = xcb-raster xcb-raster-bobs xcb-raster-both xcb-raster-bars \
+	xcb-raster-split xcb-raster-combo xcb-raster-sine
+DEMOS = $(addsuffix $(TAG).exe,$(NAMES))
 
 .DEFAULT_GOAL := all
 .PHONY: all clean check-mingw check-msvc
@@ -17,43 +18,46 @@ ifeq ($(TOOLSET),msvc)
 
 ifeq ($(OS),Windows_NT)
 CL = msvc-cl.cmd
+DEVNUL = NUL
 else
 CL = sh msvc-cl.sh
+DEVNUL = /dev/null
 endif
 
 WINLIBS = user32.lib gdi32.lib winmm.lib
-CLFLAGS = /nologo /O2 /W3 /D_CRT_SECURE_NO_WARNINGS
+CLFLAGS = -nologo -O2 -W3 -D_CRT_SECURE_NO_WARNINGS
+MSVC_GUI = -link -SUBSYSTEM:WINDOWS -ENTRY:mainCRTStartup
 
 all: check-msvc $(DEMOS)
 	@echo "win32 TOOLSET=msvc  (cl)"
 
 check-msvc:
-	@$(CL) /nologo /? >/dev/null || { \
+	@$(CL) -nologo -Bv >$(DEVNUL) 2>&1 || { \
 	  echo "Need Visual Studio C++ x64 toolset (cl + vcvars64)."; \
 	  echo "  make -f Makefile.win32 TOOLSET=msvc"; \
 	  echo "  Or set VCVARS to your vcvars64.bat"; \
 	  exit 1; }
 
-xcb-raster.exe: demo.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
-	$(CL) $(CLFLAGS) /Fe:$@ demo.c fb.c plat_win32.c world.c $(WINLIBS)
+xcb-raster$(TAG).exe: demo.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
+	$(CL) $(CLFLAGS) -Fe$@ demo.c fb.c plat_win32.c world.c $(MSVC_GUI) $(WINLIBS)
 
-xcb-raster-bobs.exe: demo_bobs.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
-	$(CL) $(CLFLAGS) /Fe:$@ demo_bobs.c bobs.c fb.c plat_win32.c world.c $(WINLIBS)
+xcb-raster-bobs$(TAG).exe: demo_bobs.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
+	$(CL) $(CLFLAGS) -Fe$@ demo_bobs.c bobs.c fb.c plat_win32.c world.c $(MSVC_GUI) $(WINLIBS)
 
-xcb-raster-both.exe: demo_both.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
-	$(CL) $(CLFLAGS) /Fe:$@ demo_both.c bobs.c fb.c plat_win32.c world.c $(WINLIBS)
+xcb-raster-both$(TAG).exe: demo_both.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
+	$(CL) $(CLFLAGS) -Fe$@ demo_both.c bobs.c fb.c plat_win32.c world.c $(MSVC_GUI) $(WINLIBS)
 
-xcb-raster-bars.exe: demo_bars.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
-	$(CL) $(CLFLAGS) /Fe:$@ demo_bars.c fb.c plat_win32.c world.c $(WINLIBS)
+xcb-raster-bars$(TAG).exe: demo_bars.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
+	$(CL) $(CLFLAGS) -Fe$@ demo_bars.c fb.c plat_win32.c world.c $(MSVC_GUI) $(WINLIBS)
 
-xcb-raster-split.exe: demo_split.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
-	$(CL) $(CLFLAGS) /Fe:$@ demo_split.c fb.c plat_win32.c world.c $(WINLIBS)
+xcb-raster-split$(TAG).exe: demo_split.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
+	$(CL) $(CLFLAGS) -Fe$@ demo_split.c fb.c plat_win32.c world.c $(MSVC_GUI) $(WINLIBS)
 
-xcb-raster-combo.exe: demo_combo.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
-	$(CL) $(CLFLAGS) /Fe:$@ demo_combo.c bobs.c fb.c plat_win32.c world.c $(WINLIBS)
+xcb-raster-combo$(TAG).exe: demo_combo.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
+	$(CL) $(CLFLAGS) -Fe$@ demo_combo.c bobs.c fb.c plat_win32.c world.c $(MSVC_GUI) $(WINLIBS)
 
-xcb-raster-sine.exe: demo_sine.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
-	$(CL) $(CLFLAGS) /Fe:$@ demo_sine.c fb.c plat_win32.c world.c $(WINLIBS)
+xcb-raster-sine$(TAG).exe: demo_sine.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
+	$(CL) $(CLFLAGS) -Fe$@ demo_sine.c fb.c plat_win32.c world.c $(MSVC_GUI) $(WINLIBS)
 
 else
 
@@ -62,6 +66,7 @@ MINGW_CC ?= gcc
 else
 MINGW_CC ?= x86_64-w64-mingw32-gcc
 endif
+MINGW_GUI = -mwindows -lgdi32 -luser32 -lwinmm
 
 all: check-mingw $(DEMOS)
 	@echo "win32 TOOLSET=mingw  ($(MINGW_CC))"
@@ -74,34 +79,38 @@ check-mingw:
 	  echo "Or: make -f Makefile.win32 TOOLSET=msvc"; \
 	  exit 1; }
 
-xcb-raster.exe: demo.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
-	$(MINGW_CC) -std=c11 -Wall -Wextra -O2 -o $@ demo.c fb.c plat_win32.c world.c -lgdi32 -luser32 -lwinmm
+xcb-raster$(TAG).exe: demo.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
+	$(MINGW_CC) -std=c11 -Wall -Wextra -O2 -o $@ demo.c fb.c plat_win32.c world.c $(MINGW_GUI)
 
-xcb-raster-bobs.exe: demo_bobs.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
+xcb-raster-bobs$(TAG).exe: demo_bobs.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
 	$(MINGW_CC) -std=c11 -Wall -Wextra -O2 -o $@ demo_bobs.c bobs.c fb.c plat_win32.c world.c \
-		-lgdi32 -luser32 -lwinmm
+		$(MINGW_GUI)
 
-xcb-raster-both.exe: demo_both.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
+xcb-raster-both$(TAG).exe: demo_both.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
 	$(MINGW_CC) -std=c11 -Wall -Wextra -O2 -o $@ demo_both.c bobs.c fb.c plat_win32.c world.c \
-		-lgdi32 -luser32 -lwinmm
+		$(MINGW_GUI)
 
-xcb-raster-bars.exe: demo_bars.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
+xcb-raster-bars$(TAG).exe: demo_bars.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
 	$(MINGW_CC) -std=c11 -Wall -Wextra -O2 -o $@ demo_bars.c fb.c plat_win32.c world.c \
-		-lgdi32 -luser32 -lwinmm
+		$(MINGW_GUI)
 
-xcb-raster-split.exe: demo_split.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
+xcb-raster-split$(TAG).exe: demo_split.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
 	$(MINGW_CC) -std=c11 -Wall -Wextra -O2 -o $@ demo_split.c fb.c plat_win32.c world.c \
-		-lgdi32 -luser32 -lwinmm
+		$(MINGW_GUI)
 
-xcb-raster-combo.exe: demo_combo.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
+xcb-raster-combo$(TAG).exe: demo_combo.c bobs.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h bobs.h
 	$(MINGW_CC) -std=c11 -Wall -Wextra -O2 -o $@ demo_combo.c bobs.c fb.c plat_win32.c world.c \
-		-lgdi32 -luser32 -lwinmm
+		$(MINGW_GUI)
 
-xcb-raster-sine.exe: demo_sine.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
+xcb-raster-sine$(TAG).exe: demo_sine.c fb.c plat_win32.c world.c fb.h fb_internal.h world.h
 	$(MINGW_CC) -std=c11 -Wall -Wextra -O2 -o $@ demo_sine.c fb.c plat_win32.c world.c \
-		-lgdi32 -luser32 -lwinmm
+		$(MINGW_GUI)
 
 endif
 
 clean:
-	rm -f $(DEMOS) *.obj
+	rm -f $(DEMOS) *.obj \
+		$(addsuffix .exe,$(NAMES)) \
+		$(addsuffix -mingw.exe,$(NAMES)) \
+		$(addsuffix -w64.exe,$(NAMES)) \
+		$(addsuffix -msvc.exe,$(NAMES))

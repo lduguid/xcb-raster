@@ -23,6 +23,7 @@ static Bob bot[BOT_N];
 static Flyer fly[FLY_N];
 static int off_top, off_bot;
 static float acc_top, acc_bot;
+static int auto_prev = 1;
 static float bar_t;
 static int hooked;
 
@@ -234,8 +235,20 @@ static void tick(float dt)
         hooked = 1;
     }
 
-    acc_top += 40.0f * dt;
-    acc_bot += 110.0f * dt;
+    {
+        int dir_x = fb_key_down(KEY_RIGHT) - fb_key_down(KEY_LEFT);
+        int auto_dir = dir_x ? dir_x : 1;
+
+        /* Extra hscroll follows the camera so left is not fighting a
+         * right-only auto-scroll (bottom was +110 idle, so left felt like
+         * 30 px/s and right 250). */
+        if (auto_dir != auto_prev) {
+            acc_top = acc_bot = 0;
+            auto_prev = auto_dir;
+        }
+        acc_top += (float)auto_dir * 40.0f * dt;
+        acc_bot += (float)auto_dir * 110.0f * dt;
+    }
     step = (int)acc_top;
     acc_top -= (float)step;
     off_top += step;

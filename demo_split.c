@@ -8,6 +8,7 @@
 
 static int off_top, off_bot;
 static float acc_top, acc_bot;
+static int auto_prev = 1;
 static int hooked;
 
 static Pixel sample(int x, int y)
@@ -41,8 +42,17 @@ static void tick(float dt)
         hooked = 1;
     }
 
-    acc_top += 40.0f * dt;
-    acc_bot += 110.0f * dt;
+    {
+        int dir_x = fb_key_down(KEY_RIGHT) - fb_key_down(KEY_LEFT);
+        int auto_dir = dir_x ? dir_x : 1;
+
+        if (auto_dir != auto_prev) {
+            acc_top = acc_bot = 0;
+            auto_prev = auto_dir;
+        }
+        acc_top += (float)auto_dir * 40.0f * dt;
+        acc_bot += (float)auto_dir * 110.0f * dt;
+    }
     step = (int)acc_top;
     acc_top -= (float)step;
     off_top += step;
